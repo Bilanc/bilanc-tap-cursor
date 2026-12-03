@@ -6,6 +6,8 @@ import singer
 import argparse
 import time
 from singer import bookmarks, metrics, metadata
+
+from tap_cursor import nango
 from datetime import datetime, timedelta
 
 session = requests.Session()
@@ -595,6 +597,9 @@ def main():
     config_path = path_args.config
 
     args = singer.utils.parse_args(REQUIRED_CONFIG_KEYS)
+
+    if nango.uses_nango(args.config):
+        args.config["api_key"] = nango.nango_api_key(args.config)
 
     if not args.config.get("api_key"):
         if os.getenv("CURSOR_API_KEY") is not None:
