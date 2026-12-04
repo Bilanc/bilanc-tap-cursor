@@ -25,7 +25,9 @@ class FakeResponse:
 
 
 def api_key_connection(api_key="key-1"):
-    return FakeResponse({"credentials": {"type": "API_KEY", "apiKey": api_key}})
+    return FakeResponse(
+        {"credentials": {"type": "BASIC", "username": api_key, "password": ""}}
+    )
 
 
 @mock.patch("tap_cursor.nango.requests.get")
@@ -36,7 +38,7 @@ class TestNangoApiKey(unittest.TestCase):
         self.assertEqual(nango.nango_api_key(NANGO_CONFIG), "key-1")
         args, kwargs = mock_get.call_args
         self.assertTrue(args[0].endswith("/connection/conn-1"))
-        self.assertEqual(kwargs["params"], {"provider_config_key": "cursor"})
+        self.assertEqual(kwargs["params"], {"provider_config_key": "cursor-admin"})
         self.assertEqual(kwargs["headers"]["Authorization"], "Bearer secret")
 
     def test_custom_provider_config_key(self, mock_get):
@@ -70,6 +72,13 @@ class TestNangoApiKey(unittest.TestCase):
 
         self.assertEqual(nango.nango_api_key(NANGO_CONFIG), "key-1")
         self.assertEqual(mock_get.call_count, 2)
+
+    def test_api_key_credentials_are_still_read(self, mock_get):
+        mock_get.return_value = FakeResponse(
+            {"credentials": {"type": "API_KEY", "apiKey": "key-2"}}
+        )
+
+        self.assertEqual(nango.nango_api_key(NANGO_CONFIG), "key-2")
 
     def test_connection_without_api_key_raises(self, mock_get):
         mock_get.return_value = FakeResponse({"credentials": {}})

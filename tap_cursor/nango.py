@@ -5,7 +5,7 @@ import requests
 
 NANGO_API_URL = "https://api.nango.dev"
 NANGO_REQUEST_TIMEOUT = 30
-DEFAULT_PROVIDER_CONFIG_KEY = "cursor"
+DEFAULT_PROVIDER_CONFIG_KEY = "cursor-admin"
 
 
 class NangoServerError(Exception):
@@ -67,7 +67,7 @@ def fetch_nango_connection(config):
 
 def nango_api_key(config):
     credentials = fetch_nango_connection(config).get("credentials") or {}
-    api_key = credentials.get("apiKey")
+    api_key = credentials.get("username") or credentials.get("apiKey")
     if not api_key:
         raise NangoError(
             f"Nango connection {config['nango_connection_id']} has no API key"
